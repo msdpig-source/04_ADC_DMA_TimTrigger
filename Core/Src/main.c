@@ -10,8 +10,9 @@
  * TIM3 TRGO: 1 kHz -> ADC1 IN0 PA0 -> DMA circular, two halfwords.
  * TIM1 CH1 PA8: 20 kHz PWM; PA5: alarm; PB0: toggled per ADC sample.
  * USART2: 115200 8N1, status every 200 ms nominally.
- * /
- /* USER CODE END Header */
+ */
+/* USER CODE END Header */
+
 #include "main.h"
 #include <stdio.h>
 
