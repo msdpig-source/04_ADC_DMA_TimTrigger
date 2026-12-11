@@ -5,7 +5,7 @@
 
 아날로그 센서 전압(0 ~ 3.3 V)을 **TIM3 하드웨어 트리거로 1 kHz 샘플링**하고, **DMA**로 받은 값에 따라 **TIM1 20 kHz PWM 듀티(10 ~ 90%)** 를 실시간으로 바꾸며, 임계값(약 2.50 V)을 넘으면 **LED 알람**을 켜고 상태를 **USART2(115200 8N1)** 로 200 ms마다 출력한다.
 
-- 시연 영상 (시뮬레이션 + 실보드 + 설계 해설): https://youtu.be/HLcu_8-nOT8
+- 시연 영상 (시뮬레이션 + 실보드 + 설계 해설): https://youtu.be/HLcu_8-nOT8 — **공개 방식: 전체 공개**
 - 최종 버전: 태그 `v1.0-final`
 
 ---
@@ -71,7 +71,7 @@ HSE가 없는 Proteus C8 회로와 같은 펌웨어로 검증하기 위해 72 MH
 ## 5. 저장소 구성
 
 ```
-Core/Src/main.c                    # 애플리케이션 코드 (클럭·TIM·ADC·DMA·UART·GPIO)
+Core/Src/main.c                    # 애플리케이션 코드 (사용자 코드는 USER CODE BEGIN ~ END 블록 안)
 Core/Src/stm32f1xx_hal_msp.c       # 주변장치 MSP 초기화 (ADC·DMA·USART 핀/클럭)
 Core/Src/stm32f1xx_it.c            # 인터럽트 핸들러 (DMA1_Channel1 등)
 Core/Inc/                          # 헤더
