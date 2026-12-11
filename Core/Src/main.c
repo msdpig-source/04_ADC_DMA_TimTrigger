@@ -14,13 +14,20 @@
 /* USER CODE END Header */
 
 #include "main.h"
-#include <stdio.h>
 
+/* Private includes ----------------------------------------------------------*/
+/* USER CODE BEGIN Includes */
+#include <stdio.h>
+/* USER CODE END Includes */
+
+/* Private define ------------------------------------------------------------*/
+/* USER CODE BEGIN PD */
 #define ADC_MAX_CODE 4095U
 #define ADC_REF_MV 3300U
 #define ADC_ALARM_CODE 3103U
 #define ADC_DMA_LEN 2U
 #define UART_PERIOD_MS 200U
+/* USER CODE END PD */
 
 /* Keep the original MSP and interrupt handlers' external symbols. */
 ADC_HandleTypeDef hadc1;
@@ -29,21 +36,28 @@ TIM_HandleTypeDef htim3;
 TIM_HandleTypeDef htim1;
 UART_HandleTypeDef huart2;
 
+/* Private variables ---------------------------------------------------------*/
+/* USER CODE BEGIN PV */
 static volatile uint16_t adc_buf[ADC_DMA_LEN] __attribute__((aligned(4)));
 static volatile uint16_t latest_adc;
 static volatile uint32_t sample_count;
+/* USER CODE END PV */
 
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_DMA_Init(void);
 static void MX_ADC1_Init(void);
 static void MX_TIM3_Init(void);
-static void MX_TIM1_Init(void);
+/* USER CODE BEGIN PFP */
+static void MX_TIM1_Init(void);   /* PWM 20 kHz (hand-written, see USER CODE 4) */
+/* USER CODE END PFP */
 static void MX_USART2_UART_Init(void);
 
 int main(void)
 {
+    /* USER CODE BEGIN 1 */
     char msg[96];
+    /* USER CODE END 1 */
     HAL_Init();
     SystemClock_Config();
     MX_GPIO_Init();
@@ -52,6 +66,7 @@ int main(void)
     MX_TIM3_Init();
     MX_USART2_UART_Init();
 
+    /* USER CODE BEGIN 2 */
     /* A one-time diagnostic message confirms UART initialization. */
     HAL_UART_Transmit(&huart2, (uint8_t *)"START\r\n", 7, 100);
 
@@ -63,9 +78,13 @@ int main(void)
 
     uint32_t last_tx = HAL_GetTick();
     const uint32_t counts = htim1.Init.Period + 1U;
+    /* USER CODE END 2 */
 
+    /* USER CODE BEGIN WHILE */
     while (1)
     {
+        /* USER CODE END WHILE */
+        /* USER CODE BEGIN 3 */
         uint32_t mask = __get_PRIMASK();
         __disable_irq();
         uint32_t raw = latest_adc;
@@ -98,6 +117,7 @@ int main(void)
         }
         HAL_Delay(1);
     }
+    /* USER CODE END 3 */
 }
 
 void SystemClock_Config(void)
@@ -164,39 +184,6 @@ static void MX_TIM3_Init(void)
     if (HAL_TIMEx_MasterConfigSynchronization(&htim3, &master) != HAL_OK) Error_Handler();
 }
 
-static void MX_TIM1_Init(void)
-{
-    GPIO_InitTypeDef gpio = {0};
-    TIM_OC_InitTypeDef oc = {0};
-
-    /* Explicit clock and pin setup: no new MSP function is needed. */
-    __HAL_RCC_TIM1_CLK_ENABLE();
-    __HAL_RCC_GPIOA_CLK_ENABLE();
-    gpio.Pin = GPIO_PIN_8;
-    gpio.Mode = GPIO_MODE_AF_PP;
-    gpio.Speed = GPIO_SPEED_FREQ_HIGH;
-    gpio.Pull = GPIO_NOPULL;
-    HAL_GPIO_Init(GPIOA, &gpio);
-
-    htim1.Instance = TIM1;
-    htim1.Init.Prescaler = 0;
-    htim1.Init.CounterMode = TIM_COUNTERMODE_UP;
-    htim1.Init.Period = 3199;  /* 64 MHz / 3200 = 20 kHz */
-    htim1.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
-    htim1.Init.RepetitionCounter = 0;
-    htim1.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
-    if (HAL_TIM_PWM_Init(&htim1) != HAL_OK) Error_Handler();
-
-    oc.OCMode = TIM_OCMODE_PWM1;
-    oc.Pulse = 320;
-    oc.OCPolarity = TIM_OCPOLARITY_HIGH;
-    oc.OCFastMode = TIM_OCFAST_DISABLE;
-    oc.OCNPolarity = TIM_OCNPOLARITY_HIGH;
-    oc.OCIdleState = TIM_OCIDLESTATE_RESET;
-    oc.OCNIdleState = TIM_OCNIDLESTATE_RESET;
-    if (HAL_TIM_PWM_ConfigChannel(&htim1, &oc, TIM_CHANNEL_1) != HAL_OK) Error_Handler();
-}
-
 static void MX_USART2_UART_Init(void)
 {
     huart2.Instance = USART2;
@@ -236,6 +223,40 @@ static void MX_GPIO_Init(void)
     HAL_GPIO_Init(GPIOB, &gpio);
 }
 
+/* USER CODE BEGIN 4 */
+static void MX_TIM1_Init(void)
+{
+    GPIO_InitTypeDef gpio = {0};
+    TIM_OC_InitTypeDef oc = {0};
+
+    /* Explicit clock and pin setup: no new MSP function is needed. */
+    __HAL_RCC_TIM1_CLK_ENABLE();
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    gpio.Pin = GPIO_PIN_8;
+    gpio.Mode = GPIO_MODE_AF_PP;
+    gpio.Speed = GPIO_SPEED_FREQ_HIGH;
+    gpio.Pull = GPIO_NOPULL;
+    HAL_GPIO_Init(GPIOA, &gpio);
+
+    htim1.Instance = TIM1;
+    htim1.Init.Prescaler = 0;
+    htim1.Init.CounterMode = TIM_COUNTERMODE_UP;
+    htim1.Init.Period = 3199;  /* 64 MHz / 3200 = 20 kHz */
+    htim1.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+    htim1.Init.RepetitionCounter = 0;
+    htim1.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
+    if (HAL_TIM_PWM_Init(&htim1) != HAL_OK) Error_Handler();
+
+    oc.OCMode = TIM_OCMODE_PWM1;
+    oc.Pulse = 320;
+    oc.OCPolarity = TIM_OCPOLARITY_HIGH;
+    oc.OCFastMode = TIM_OCFAST_DISABLE;
+    oc.OCNPolarity = TIM_OCNPOLARITY_HIGH;
+    oc.OCIdleState = TIM_OCIDLESTATE_RESET;
+    oc.OCNIdleState = TIM_OCNIDLESTATE_RESET;
+    if (HAL_TIM_PWM_ConfigChannel(&htim1, &oc, TIM_CHANNEL_1) != HAL_OK) Error_Handler();
+}
+
 void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *hadc)
 {
     if (hadc->Instance == ADC1)
@@ -255,11 +276,14 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
         HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_0);
     }
 }
+/* USER CODE END 4 */
 
 void Error_Handler(void)
 {
+    /* USER CODE BEGIN Error_Handler_Debug */
     __disable_irq();
     while (1) { }
+    /* USER CODE END Error_Handler_Debug */
 }
 
 #ifdef USE_FULL_ASSERT
